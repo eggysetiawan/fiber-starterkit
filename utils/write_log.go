@@ -15,7 +15,7 @@ import (
 func NewLogFile() (*os.File, *errs.AppError) {
 	d := time.Now().Format(time.DateOnly)
 
-	file, err := os.OpenFile(fmt.Sprintf("./storage/logs/%s-%s.log", strings.ToLower(config.AppConfig.GetString("APP_NAME")), d), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0777)
+	file, err := os.OpenFile(fmt.Sprintf("./storage/logs/%s-%s.log", strings.ToLower(config.AppConfig.SafeGetString("APP_NAME")), d), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0777)
 	if err != nil {
 		return nil, errs.NewUnexpectedError(err.Error())
 	}

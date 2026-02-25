@@ -51,21 +51,8 @@ func main() {
 		return
 	}
 
-	app.Use(basicauth.New(basicauth.Config{
-		Users: map[string]string{
-			config.GetString("BASIC_AUTH_USER"): config.GetString("BASIC_AUTH_PASS"),
-		},
-		Unauthorized: func(c *fiber.Ctx) error {
-			return domain.NewUnauthorizedResponse(c)
-		},
-	}))
-
-	api := app.Group("/api")
-
-	// example machines
-	machines := api.Group("/machines")
-	mh := handlers.NewMachineHandler(usecases.NewMachineUseCase(repository.NewMachineRepositoryDb(db)))
-	machines.Post("/findBy", mh.ShowMachine)
+	app.middleware()
+	app.routing(db)
 
 	c := make(chan os.Signal, 1)
 	signal.Notify(c, os.Interrupt)
@@ -75,7 +62,7 @@ func main() {
 	}()
 
 	// Start the server
-	err = app.Listen(config.GetString("SERVER_PORT"))
+	err = app.Listen(config.SafeGetString("SERVER_PORT"))
 	if err != nil {
 		app.exit()
 	}
@@ -85,6 +72,26 @@ func (app *App) exit() {
 	_ = app.Shutdown()
 }
 
+func (app *App) middleware() {
+	app.Use(basicauth.New(basicauth.Config{
+		Users: map[string]string{
+			config.AppConfig.SafeGetString("BASIC_AUTH_USER"): config.AppConfig.SafeGetString("BASIC_AUTH_PASS"),
+		},
+		Unauthorized: func(c *fiber.Ctx) error {
+			return domain.NewUnauthorizedResponse(c)
+		},
+	}))
+}
+
+func (app *App) routing(db *sqlx.DB) {
+	api := app.Group("/api")
+
+	// example machines
+	machines := api.Group("/machines")
+	mh := handlers.NewMachineHandler(usecases.NewMachineUseCase(repository.NewMachineRepositoryDb(db)))
+	machines.Post("/findBy", mh.ShowMachine)
+}
+
 func (app *App) console() {
 	fmt.Println(app.args)
 	switch app.args[1] {
@@ -92,7 +99,7 @@ func (app *App) console() {
 		logger.Info("after fix 2")
 
 	default:
-		s := strings.Split(config.AppConfig.GetString("ELASTIC_HOST"), ",")
+		s := strings.Split(config.AppConfig.SafeGetString("ELASTIC_HOST"), ",")
 		fmt.Println(s)
 	}
 

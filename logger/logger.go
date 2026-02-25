@@ -42,7 +42,7 @@ func NewLogger() {
 	}
 
 	esCfg := elasticsearch.Config{
-		Addresses: strings.Split(config.AppConfig.GetString("ELASTIC_HOST"), ","),
+		Addresses: strings.Split(config.AppConfig.SafeGetString("ELASTIC_HOST"), ","),
 	}
 
 	esClient, err := elasticsearch.NewClient(esCfg)
@@ -73,7 +73,7 @@ type ElasticsearchWriter struct {
 }
 
 func (w *ElasticsearchWriter) Write(p []byte) (n int, err error) {
-	idx := fmt.Sprintf("%s-%s", config.AppConfig.GetString("ELASTIC_INDEX"), time.Now().Format(time.DateOnly))
+	idx := fmt.Sprintf("%s-%s", config.AppConfig.SafeGetString("ELASTIC_INDEX"), time.Now().Format(time.DateOnly))
 	// Assuming logs are formatted as JSON, so no need to encode here
 	// Send log entry to Elasticsearch
 	_, err = w.client.Index(
