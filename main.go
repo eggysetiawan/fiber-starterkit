@@ -44,7 +44,7 @@ func main() {
 
 	app.db = db
 
-	if len(app.args) > 0 {
+	if len(app.args) > 1 {
 		fmt.Println(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
 		defer fmt.Println("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<")
 		app.console()
@@ -93,11 +93,11 @@ func (app *App) routing(db *sqlx.DB) {
 }
 
 func (app *App) console() {
-	fmt.Println(app.args)
-	switch app.args[1] {
+	switch app.args[2] {
 	case "cmd":
 		logger.Info("after fix 2")
-
+	case "version":
+		logger.Info("Version 1.0")
 	default:
 		s := strings.Split(config.AppConfig.SafeGetString("ELASTIC_HOST"), ",")
 		fmt.Println(s)
