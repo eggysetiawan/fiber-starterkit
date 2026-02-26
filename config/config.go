@@ -85,7 +85,7 @@ func New() *Config {
 func (c *Config) SafeGetString(key string) string {
 	c.ViperMutex.RLock()
 	defer c.ViperMutex.RUnlock()
-	return c.SafeGetString(key)
+	return c.GetString(key)
 }
 
 func (c *Config) SafeGetInt(key string) int {
